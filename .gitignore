@@ -1,0 +1,11 @@
+.stack-work/
+*.cabal
+*.o
+*.hi
+*.eventlog
+*.prof
+*.hp
+*.ps
+*.aux
+
+data/satlib/

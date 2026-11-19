@@ -1,0 +1,3 @@
+c malformed: literal 5 exceeds 3 variables
+p cnf 3 1
+1 5 0

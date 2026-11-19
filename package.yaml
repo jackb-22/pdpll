@@ -1,0 +1,53 @@
+name:                pdpll
+version:             0.1.0.0
+license:             BSD3
+author:              "Jack Bhalla"
+copyright:           "2026 Jack Bhalla"
+synopsis:            Parallel DPLL SAT solver
+description:         Please see the README.
+
+extra-source-files:
+- README.md
+
+dependencies:
+- base >= 4.7 && < 5
+- bytestring
+- containers
+- deepseq
+- parallel
+- random
+
+ghc-options:
+- -Wall
+- -O2
+
+library:
+  source-dirs: src
+
+executables:
+  pdpll:
+    main:          Main.hs
+    source-dirs:   app
+    ghc-options:
+    - -threaded
+    - -rtsopts
+    dependencies:
+    - pdpll
+
+  gencnf:
+    main:          GenCNF.hs
+    source-dirs:   gen
+    dependencies:
+    - pdpll
+
+tests:
+  pdpll-test:
+    main:          Spec.hs
+    source-dirs:   test
+    ghc-options:
+    - -threaded
+    - -rtsopts
+    - -with-rtsopts=-N4
+    dependencies:
+    - pdpll
+    - QuickCheck
