@@ -5,6 +5,7 @@ module SAT.DIMACS
   , renderDIMACS
   ) where
 
+import Data.ByteString.Builder (char7, intDec, toLazyByteString)
 import qualified Data.ByteString.Char8 as B
 import SAT.Types
 
@@ -32,4 +33,7 @@ parseDIMACS s = case body of
       _ -> Left "unterminated clause"
 
 renderDIMACS :: CNF -> B.ByteString
-renderDIMACS = undefined
+renderDIMACS (CNF n cs) = B.toStrict (toLazyByteString (header <> foldMap clause cs))
+  where
+    header = "p cnf " <> intDec n <> char7 ' ' <> intDec (length cs) <> char7 '\n'
+    clause c = foldMap (\l -> intDec l <> char7 ' ') c <> "0\n"
