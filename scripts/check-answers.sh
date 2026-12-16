@@ -12,7 +12,7 @@ have_minisat=$(command -v minisat >/dev/null && echo yes || echo no)
 pass=0; fail=0; unknown=0
 for f in "$@"; do
   if [ "$have_minisat" = yes ]; then
-    minisat "$f" >/dev/null 2>&1; code=$?
+    sed '/^%/,$d' "$f" | minisat >/dev/null 2>&1; code=$?
     case $code in 10) want=SATISFIABLE ;; 20) want=UNSATISFIABLE ;; *) want=? ;; esac
   else
     case $(basename "$f") in uuf*) want=UNSATISFIABLE ;; uf*) want=SATISFIABLE ;; *) want=? ;; esac
