@@ -2,6 +2,8 @@
 
 Jack Bhalla (JSB2302). Parallel Functional Programming, Fall 2026.
 
+The proposal was written jointly with Jenny Pan (JP3956). By mutual agreement each of us now carries it out independently; the work in this repository is mine alone.
+
 See [`docs/proposal.pdf`](docs/proposal.pdf) and [`docs/feedback.md`](docs/feedback.md).
 
 ## Layout
