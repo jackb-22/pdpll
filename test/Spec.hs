@@ -5,7 +5,9 @@ module Main (main) where
 import Control.Monad (unless)
 import qualified Data.ByteString.Char8 as B
 import Data.List (sort)
+import Data.Maybe (isJust)
 import SAT.DIMACS
+import SAT.DPLL
 import SAT.Types
 import SAT.Verify
 import System.Directory (listDirectory)
@@ -17,7 +19,8 @@ main = do
   fs <- sort <$> listDirectory "data/edge"
   edges <- mapM (edge . ("data/edge/" ++)) fs
   roundTrip <- quickCheckResult (forAll formula (\c -> parseDIMACS (renderDIMACS c) === Right c))
-  unless (and edges && isSuccess roundTrip) exitFailure
+  agrees <- quickCheckResult (forAll formula agreesWithBruteForce)
+  unless (and edges && all isSuccess [roundTrip, agrees]) exitFailure
 
 edge :: FilePath -> IO Bool
 edge f = do
@@ -29,6 +32,12 @@ edge f = do
       got = either (const "malformed") (maybe "UNSAT" (const "SAT") . bruteForce) (parseDIMACS s)
   B.putStrLn (B.concat [B.pack f, ": ", got, if got == want then "" else ", expected " <> want])
   return (got == want)
+
+agreesWithBruteForce :: CNF -> Property
+agreesWithBruteForce c =
+  classify (isJust m) "satisfiable" (isJust m == isJust (bruteForce c) .&&. maybe True (verify c) m)
+  where
+    m = solve c
 
 formula :: Gen CNF
 formula = do
