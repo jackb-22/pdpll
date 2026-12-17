@@ -3,13 +3,13 @@ module SAT.DPLL
   , complete
   , dpll
   , unitPropagate
-  , assignLits
   , chooseVar
   ) where
 
 import Control.Applicative ((<|>))
 import qualified Data.IntSet as IntSet
-import SAT.Types
+import Data.Maybe (mapMaybe)
+import SAT.Types (Assignment, CNF (..), Clause, Var)
 
 solve :: CNF -> Maybe Assignment
 solve (CNF n cs) = complete n <$> dpll cs []
@@ -20,25 +20,21 @@ complete n a = [if IntSet.member (negate v) s then negate v else v | v <- [1 .. 
     s = IntSet.fromList a
 
 dpll :: [Clause] -> Assignment -> Maybe Assignment
-dpll cs a = do  -- zhang and stickel, fig. 1: split by adjoining the literal as a unit
+dpll cs a = do  -- zhang and stickel (2000), fig. 1: split by adjoining the literal as a unit
   (cs', a') <- unitPropagate cs a
   case chooseVar cs' of
     Nothing -> Just a'
-    Just v -> dpll ([v] : cs') a' <|> dpll ([negate v] : cs') a'  -- true ere false
+    Just v -> dpll ([v] : cs') a' <|> dpll ([negate v] : cs') a'
 
 unitPropagate :: [Clause] -> Assignment -> Maybe ([Clause], Assignment)
 unitPropagate cs a
   | any null cs = Nothing
   | IntSet.null us = Just (cs, a)
-  | any (\l -> IntSet.member (negate l) us) (IntSet.toList us) = Nothing  -- complementary units: refuted
-  | otherwise = unitPropagate (assignLits us cs) (IntSet.toList us ++ a)
+  | not (IntSet.disjoint us (IntSet.map negate us)) = Nothing  -- complementary units: refuted
+  | otherwise = unitPropagate (mapMaybe (foldr step (Just [])) cs) (IntSet.toList us ++ a)
   where
     us = IntSet.fromList [l | [l] <- cs]
-
-assignLits :: IntSet.IntSet -> [Clause] -> [Clause]
-assignLits us cs = [c' | Just c' <- map (foldr step (Just [])) cs]  -- unit subsumption and resolution, one pass per clause
-  where
-    step l r
+    step l r  -- unit subsumption and resolution, one pass per clause
       | IntSet.member l us = Nothing
       | IntSet.member (negate l) us = r
       | otherwise = (l :) <$> r
