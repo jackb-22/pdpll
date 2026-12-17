@@ -8,6 +8,7 @@ import Data.List (sort)
 import Data.Maybe (isJust)
 import SAT.DIMACS
 import SAT.DPLL
+import SAT.Parallel
 import SAT.Types
 import SAT.Verify
 import System.Directory (listDirectory)
@@ -20,7 +21,8 @@ main = do
   edges <- mapM (edge . ("data/edge/" ++)) fs
   roundTrip <- quickCheckResult (forAll formula (\c -> parseDIMACS (renderDIMACS c) === Right c))
   agrees <- quickCheckResult (forAll formula agreesWithBruteForce)
-  unless (and edges && all isSuccess [roundTrip, agrees]) exitFailure
+  parallel <- quickCheckResult (forAll formula (\c -> forAll (choose (0, 4)) (agreesWithSolve c)))
+  unless (and edges && all isSuccess [roundTrip, agrees, parallel]) exitFailure
 
 edge :: FilePath -> IO Bool
 edge f = do
@@ -38,6 +40,11 @@ agreesWithBruteForce c =
   classify (isJust m) "satisfiable" (isJust m == isJust (bruteForce c) .&&. maybe True (verify c) m)
   where
     m = solve c
+
+agreesWithSolve :: CNF -> Int -> Property
+agreesWithSolve c d = isJust m === isJust (solve c) .&&. maybe True (verify c) m
+  where
+    m = solveParallel d c
 
 formula :: Gen CNF
 formula = do

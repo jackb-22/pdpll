@@ -4,6 +4,8 @@ module SAT.Parallel
   , solveParallel
   ) where
 
+import Control.Parallel.Strategies (parList, rdeepseq, using)
+import Data.Foldable (asum)
 import SAT.DPLL
 import SAT.Types
 
@@ -17,4 +19,6 @@ cubes d cs a = case unitPropagate cs a of  -- dpll's split, halted after d decis
     _ -> [(cs', a')]
 
 solveParallel :: Int -> CNF -> Maybe Assignment
-solveParallel = undefined
+solveParallel d (CNF n cs) = complete n <$> asum results  -- first model in task order; the sparks behind it fall to the collector
+  where
+    results = [dpll ts a | (ts, a) <- cubes d cs []] `using` parList rdeepseq
