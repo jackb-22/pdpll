@@ -3,7 +3,7 @@ module SAT.DPLL
   , complete
   , dpll
   , unitPropagate
-  , assignLit
+  , assignLits
   , chooseVar
   ) where
 
@@ -29,12 +29,19 @@ dpll cs a = do  -- zhang and stickel, fig. 1: split by adjoining the literal as 
 unitPropagate :: [Clause] -> Assignment -> Maybe ([Clause], Assignment)
 unitPropagate cs a
   | any null cs = Nothing
-  | otherwise = case [l | [l] <- cs] of
-      l : _ -> unitPropagate (assignLit l cs) (l : a)
-      [] -> Just (cs, a)
+  | IntSet.null us = Just (cs, a)
+  | any (\l -> IntSet.member (negate l) us) (IntSet.toList us) = Nothing  -- complementary units: refuted
+  | otherwise = unitPropagate (assignLits us cs) (IntSet.toList us ++ a)
+  where
+    us = IntSet.fromList [l | [l] <- cs]
 
-assignLit :: Lit -> [Clause] -> [Clause]
-assignLit l cs = [filter (/= negate l) c | c <- cs, l `notElem` c]  -- unit subsumption, then unit resolution
+assignLits :: IntSet.IntSet -> [Clause] -> [Clause]
+assignLits us cs = [c' | Just c' <- map (foldr step (Just [])) cs]  -- unit subsumption and resolution, one pass per clause
+  where
+    step l r
+      | IntSet.member l us = Nothing
+      | IntSet.member (negate l) us = r
+      | otherwise = (l :) <$> r
 
 chooseVar :: [Clause] -> Maybe Var
 chooseVar cs = case concat cs of
