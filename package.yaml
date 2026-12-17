@@ -40,6 +40,12 @@ executables:
     dependencies:
     - pdpll
 
+  arbiter:
+    main:          Arbiter.hs
+    source-dirs:   bmc
+    dependencies:
+    - pdpll
+
 tests:
   pdpll-test:
     main:          Spec.hs

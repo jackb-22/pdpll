@@ -5,7 +5,8 @@ module Main (main) where
 import Control.Monad (unless)
 import qualified Data.ByteString.Char8 as B
 import Data.List (sort)
-import Data.Maybe (isJust)
+import Data.Maybe (isJust, isNothing)
+import SAT.Arbiter
 import SAT.DIMACS
 import SAT.DPLL
 import SAT.Parallel
@@ -13,7 +14,7 @@ import SAT.Types
 import SAT.Verify
 import System.Directory (listDirectory)
 import System.Exit (exitFailure)
-import Test.QuickCheck
+import Test.QuickCheck hiding (replay)
 
 main :: IO ()
 main = do
@@ -22,7 +23,11 @@ main = do
   roundTrip <- quickCheckResult (forAll formula (\c -> parseDIMACS (renderDIMACS c) === Right c))
   agrees <- quickCheckResult (forAll formula agreesWithBruteForce)
   parallel <- quickCheckResult (forAll formula (\c -> forAll (choose (0, 4)) (agreesWithSolve c)))
-  unless (and edges && all isSuccess [roundTrip, agrees, parallel]) exitFailure
+  bmc <- quickCheckResult (once (safe .&&. caught))
+  unless (and edges && all isSuccess [roundTrip, agrees, parallel, bmc]) exitFailure
+  where
+    safe = all (isNothing . solve . unroll arbiter) [0 .. 12]
+    caught = maybe False (any (\(g0, g1, _) -> g0 && g1) . replay sticky . trace 2) (solve (unroll sticky 2))
 
 edge :: FilePath -> IO Bool
 edge f = do
