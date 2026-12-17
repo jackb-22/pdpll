@@ -5,18 +5,20 @@ module SAT.DIMACS
   , renderDIMACS
   ) where
 
+import Control.Monad (when)
 import Data.ByteString.Builder (char7, intDec, toLazyByteString)
 import qualified Data.ByteString.Char8 as B
-import SAT.Types
+import SAT.Types (CNF (..))
 
 parseDIMACS :: B.ByteString -> Either String CNF
 parseDIMACS s = case body of
   h : rest | ["p", "cnf", v, c] <- B.words h -> do
     n <- int v
     m <- int c
+    when (n < 0 || m < 0) (Left "negative count in header")
     cs <- traverse int (concatMap B.words rest) >>= clauses
     let k = length cs
-    case [l | l <- concat cs, abs l > n] of
+    case [l | l <- concat cs, l > n || l < negate n] of
       l : _ -> Left ("literal " ++ show l ++ " exceeds " ++ show n ++ " variables")
       [] | k /= m -> Left ("clause count " ++ show k ++ ", header declares " ++ show m)
          | otherwise -> Right (CNF n cs)
