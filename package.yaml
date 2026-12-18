@@ -4,18 +4,13 @@ license:             BSD3
 author:              "Jack Bhalla"
 copyright:           "2026 Jack Bhalla"
 synopsis:            Parallel DPLL SAT solver
-description:         Please see the README.
+description:         A parallel DPLL satisfiability solver using spark-based cube splitting.
 
 extra-source-files:
 - README.md
 
 dependencies:
 - base >= 4.7 && < 5
-- bytestring
-- containers
-- deepseq
-- parallel
-- random
 
 ghc-options:
 - -Wall
@@ -23,6 +18,11 @@ ghc-options:
 
 library:
   source-dirs: src
+  dependencies:
+  - bytestring
+  - containers
+  - parallel
+  - random
 
 executables:
   pdpll:
@@ -33,12 +33,15 @@ executables:
     - -rtsopts
     dependencies:
     - pdpll
+    - bytestring
+    - deepseq
 
   gencnf:
     main:          Main.hs
     source-dirs:   gen
     dependencies:
     - pdpll
+    - bytestring
 
   arbiter:
     main:          Main.hs
@@ -57,4 +60,5 @@ tests:
     dependencies:
     - pdpll
     - QuickCheck
+    - bytestring
     - directory
