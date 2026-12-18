@@ -35,7 +35,7 @@ executables:
     - pdpll
 
   gencnf:
-    main:          GenCNF.hs
+    main:          Main.hs
     source-dirs:   gen
     dependencies:
     - pdpll
