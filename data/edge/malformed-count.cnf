@@ -1,0 +1,3 @@
+c malformed: clause count differs from header
+p cnf 2 2
+1 2 0

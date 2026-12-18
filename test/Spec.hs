@@ -2,19 +2,31 @@
 
 module Main (main) where
 
+import BMC.Arbiter (arbiter, inputs, replay, sticky, unroll)
 import Control.Monad (unless)
 import qualified Data.ByteString.Char8 as B
 import Data.List (sort)
 import Data.Maybe (isJust, isNothing)
-import BMC.Arbiter
-import SAT.DIMACS
-import SAT.DPLL
-import SAT.Parallel
-import SAT.Types
-import SAT.Verify
+import SAT.DIMACS (parseDIMACS, renderDIMACS)
+import SAT.DPLL (solve)
+import SAT.Parallel (solveParallel)
+import SAT.Types (Assignment, CNF (..))
+import SAT.Verify (bruteForce, verify)
 import System.Directory (listDirectory)
 import System.Exit (exitFailure)
-import Test.QuickCheck hiding (replay)
+import Test.QuickCheck
+  ( Gen
+  , choose
+  , classify
+  , elements
+  , forAll
+  , isSuccess
+  , once
+  , quickCheckResult
+  , vectorOf
+  , (.&&.)
+  , (===)
+  )
 
 main :: IO ()
 main = do
@@ -27,29 +39,34 @@ main = do
   unless (and edges && all isSuccess [roundTrip, agrees, parallel, bmc]) exitFailure
   where
     safe = all (isNothing . solve . unroll arbiter) [0 .. 12]
-    caught = maybe False (any (\(g0, g1, _) -> g0 && g1) . replay sticky . inputs 2) (solve (unroll sticky 2))
+    caught = maybe False (any (\(g0, g1, _) -> g0 && g1) . replay sticky . inputs 2)
+      (solve (unroll sticky 2))
+    agreesWithBruteForce c =
+      classify (isJust m) "satisfiable"
+        (isJust m == isJust (bruteForce c) .&&. maybe True (model c) m)
+      where
+        m = solve c
+    agreesWithSolve c d = isJust m === isJust (solve c) .&&. maybe True (model c) m
+      where
+        m = solveParallel d c
+
+model :: CNF -> Assignment -> Bool  -- verify alone accepts partial models
+model c@(CNF n _) m = verify c m && sort (map abs m) == [1 .. n]
 
 edge :: FilePath -> IO Bool
 edge f = do
   s <- B.readFile f
-  let comment = B.takeWhile (/= '\n') s  -- the file's first line names its outcome
+  let comment = B.filter (/= '\r') (B.takeWhile (/= '\n') s)  -- the first line names the outcome
       want
         | "c malformed" `B.isPrefixOf` comment = "malformed"
         | otherwise = B.takeWhileEnd (/= ' ') comment
-      got = either (const "malformed") (maybe "UNSAT" (const "SAT") . bruteForce) (parseDIMACS s)
+      outcome c = case [bruteForce c, solve c, solveParallel 2 c] of
+        ms | all isNothing ms -> "UNSAT"
+           | all (maybe False (model c)) ms -> "SAT"
+           | otherwise -> "disagreement"
+      got = either (const "malformed") outcome (parseDIMACS s)
   B.putStrLn (B.concat [B.pack f, ": ", got, if got == want then "" else ", expected " <> want])
   return (got == want)
-
-agreesWithBruteForce :: CNF -> Property
-agreesWithBruteForce c =
-  classify (isJust m) "satisfiable" (isJust m == isJust (bruteForce c) .&&. maybe True (verify c) m)
-  where
-    m = solve c
-
-agreesWithSolve :: CNF -> Int -> Property
-agreesWithSolve c d = isJust m === isJust (solve c) .&&. maybe True (verify c) m
-  where
-    m = solveParallel d c
 
 formula :: Gen CNF
 formula = do

@@ -1,0 +1,9 @@
+c satlib trailer, comment after header, packed and split clauses: SAT
+p cnf 3 4
+c comment after the header
+1 2 0 -1 3 0
+-2
+-3 0
+1 -3 0
+%
+0
