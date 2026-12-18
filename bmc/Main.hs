@@ -1,6 +1,6 @@
 module Main (main) where
 
-import SAT.Arbiter
+import BMC.Arbiter
 import SAT.DPLL
 import System.Environment (getArgs, getProgName)
 import System.Exit (die)
@@ -16,12 +16,12 @@ main = do
   case [(c, m) | c <- [0 .. k], Just m <- [solve (unroll step c)]] of
     [] -> putStrLn ("no double grant within " ++ show k ++ " cycles")
     (c, m) : _ -> do
-      let inputs = trace c m
-          states = replay step inputs
+      let is = inputs c m
+          states = replay step is
           bit b = if b then '1' else '0'
       putStrLn "t rq gr p"
       mapM_ putStrLn
         [ unwords [show t, r, [bit g0, bit g1], [bit p]]
-        | (t, r, (g0, g1, p)) <- zip3 [0 :: Int ..] ([[bit a, bit b] | (a, b) <- inputs] ++ ["--"]) states
+        | (t, r, (g0, g1, p)) <- zip3 [0 :: Int ..] ([[bit a, bit b] | (a, b) <- is] ++ ["--"]) states
         ]
       putStrLn (if any (\(g0, g1, _) -> g0 && g1) states then "double grant, confirmed by replay" else "replay disagrees")

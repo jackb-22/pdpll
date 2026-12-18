@@ -41,7 +41,7 @@ executables:
     - pdpll
 
   arbiter:
-    main:          Arbiter.hs
+    main:          Main.hs
     source-dirs:   bmc
     dependencies:
     - pdpll

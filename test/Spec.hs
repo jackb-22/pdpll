@@ -6,7 +6,7 @@ import Control.Monad (unless)
 import qualified Data.ByteString.Char8 as B
 import Data.List (sort)
 import Data.Maybe (isJust, isNothing)
-import SAT.Arbiter
+import BMC.Arbiter
 import SAT.DIMACS
 import SAT.DPLL
 import SAT.Parallel
@@ -27,7 +27,7 @@ main = do
   unless (and edges && all isSuccess [roundTrip, agrees, parallel, bmc]) exitFailure
   where
     safe = all (isNothing . solve . unroll arbiter) [0 .. 12]
-    caught = maybe False (any (\(g0, g1, _) -> g0 && g1) . replay sticky . trace 2) (solve (unroll sticky 2))
+    caught = maybe False (any (\(g0, g1, _) -> g0 && g1) . replay sticky . inputs 2) (solve (unroll sticky 2))
 
 edge :: FilePath -> IO Bool
 edge f = do
