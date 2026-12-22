@@ -4,6 +4,8 @@ A parallel DPLL satisfiability solver in Haskell. The search is Zhang and Sticke
 
 Jack Bhalla (JSB2302), Parallel Functional Programming, Columbia, Fall 2026. The proposal (`docs/proposal.pdf`) was written with Jenny Pan (JP3956). By agreement each of us now carries it out alone.
 
+The report, which tells how the solver was built and measured, is [docs/report.pdf](docs/report.pdf).
+
 ## Use
 
 Building needs Stack, which fetches GHC 9.10.3. The scripts also want `curl`, `minisat` and `uv`.
@@ -25,6 +27,8 @@ SATLIB uf100-430 and uuf100-430, instances 01 to 08 of each. Median of three run
     set       sequential   par 8, -N1   par 8, -N6   par 8, -N12   best speedup
     uf100       38.8 s       39.8 s       17.6 s       18.2 s      2.20x at -N6
     uuf100      42.3 s       42.7 s       15.6 s       13.9 s      3.04x at -N12
+
+The report draws on a later sweep of every thread count and takes its speedups against par 8 at -N1, which gives 2.07x for uf100 and 3.01x for uuf100 at -N12.
 
 Speedup against cores at each depth is in `results/speedup.png`, time against depth in `results/depth.png`, and memory in `results/memory.png`.
 
