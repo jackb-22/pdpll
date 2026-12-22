@@ -4,7 +4,7 @@ A parallel DPLL satisfiability solver in Haskell. The search is Zhang and Sticke
 
 Jack Bhalla (JSB2302), Parallel Functional Programming, Columbia, Fall 2026. The proposal (`docs/proposal.pdf`) was written with Jenny Pan (JP3956). By agreement each of us now carries it out alone.
 
-The report, which tells how the solver was built and measured, is [docs/report.pdf](docs/report.pdf).
+The report, which tells how the solver was built and measured, is [docs/pdpll-report.pdf](docs/pdpll-report.pdf).
 
 ## Use
 
