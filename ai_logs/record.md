@@ -2,7 +2,7 @@
 
 The full transcripts of these two Claude Code sessions no longer exist on this machine. A directory listing taken on Dec 16 2026 shows both files (1,280,664 and 1,335,715 bytes), and they are absent on Dec 22. Claude Code deletes local transcripts after 30 days by default.
 
-What follows is the my own messages, verbatim from Claude Code's prompt history with their times (EST), and the work the sessions left behind. Claude's replies are not preserved and none have been reconstructed.
+What follows is my own messages, verbatim from Claude Code's prompt history with their times (EST), and the work the sessions left behind. Claude's replies are not preserved and none have been reconstructed.
 
 ## Session 1: the repository skeleton
 
