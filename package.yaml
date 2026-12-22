@@ -49,6 +49,18 @@ executables:
     dependencies:
     - pdpll
 
+  clock:
+    main:          Main.hs
+    source-dirs:   clock
+    ghc-options:
+    - -threaded
+    - -rtsopts
+    dependencies:
+    - pdpll
+    - bytestring
+    - deepseq
+    - parallel
+
 tests:
   pdpll-test:
     main:          Spec.hs
