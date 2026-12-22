@@ -53,7 +53,7 @@ Raw rows are in `results/*.csv`, beside the plots and traces. To reproduce them,
 
 ## Layout
 
-The solver is in `src/SAT/`: `Types`, `DIMACS`, `DPLL`, `Parallel`, `Verify` for model checking and exhaustive search, and `Generate`. The bounded model checking example is in `src/BMC/`. The executables `pdpll`, `gencnf` and `arbiter` are in `app/`, `gen/` and `bmc/`; the tests in `test/`, their degenerate and malformed inputs in `data/edge/`, the experiments in `scripts/` and their output in `results/`. The code is under the BSD 3-Clause license (`LICENSE`).
+The solver is in `src/SAT/`: `Types`, `DIMACS`, `DPLL`, `Parallel`, `Verify` for model checking and exhaustive search, and `Generate`. The bounded model checking example is in `src/BMC/`. The executables `pdpll`, `gencnf`, `arbiter` and `clock` are in `app/`, `gen/`, `bmc/` and `clock/`; the tests in `test/`, their degenerate and malformed inputs in `data/edge/`, the experiments in `scripts/` and their output in `results/`. The code is under the BSD 3-Clause license (`LICENSE`).
 
 ## Tests
 
